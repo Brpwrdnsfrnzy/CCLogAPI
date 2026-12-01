@@ -70,6 +70,8 @@ public partial class Log
 
     public string OrderNo { get; set; }
 
+    public string CustOrderNo { get; set; }
+
     public string InvoiceNo { get; set; }
 
     public string OtherReason { get; set; }

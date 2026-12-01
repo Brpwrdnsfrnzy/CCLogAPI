@@ -36,6 +36,8 @@ public class SageBrisCustomer
 
     public string ContactName { get; set; }
 
+    public string EmailAddress { get; set; }
+
     public string Description { get; set; }
 
     public string ContactValue { get; set; }

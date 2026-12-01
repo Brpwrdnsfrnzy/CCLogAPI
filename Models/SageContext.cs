@@ -85,6 +85,10 @@ public class SageContext : DbContext
                 .HasMaxLength(235)
                 .IsUnicode(false);
 
+            entity.Property(e => e.EmailAddress)
+                .HasMaxLength(227)
+                .IsUnicode(false);
+
             entity.Property(e => e.Description)
                 .HasMaxLength(50)
                 .IsUnicode(false);

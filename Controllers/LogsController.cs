@@ -30,7 +30,7 @@ namespace CCLogAPI.Controllers
     public async Task<ActionResult> SearchLogs(SearchLogsRequest req)
     {
         // Basic server-side search implementation. All filters are optional.
-        _logger?.LogInformation($"SearchLogs request: Id={req.Id}, UserId={req.UserId}, AssignedUserId={req.AssignedUserId}, CustomerAccount={req.CustomerAccount}, Text={req.Text}, StatusId={req.StatusId}, StatusIdsCount={(req.StatusIds==null?0:req.StatusIds.Count)}, LogTypeId={req.LogTypeId}, AssignedTeamId={req.AssignedTeamId}, DateFrom={req.DateFrom}, DateTo={req.DateTo}, Completed={req.Completed}, ReportedIssueId={req.ReportedIssueId}, SubIssue={req.SubIssue}, Page={req.Page}, PageSize={req.PageSize}");
+        _logger?.LogInformation($"SearchLogs request: Id={req.Id}, UserId={req.UserId}, AssignedUserId={req.AssignedUserId}, CustomerAccount={req.CustomerAccount}, CustOrderNo={req.CustOrderNo}, Text={req.Text}, StatusId={req.StatusId}, StatusIdsCount={(req.StatusIds==null?0:req.StatusIds.Count)}, LogTypeId={req.LogTypeId}, AssignedTeamId={req.AssignedTeamId}, DateFrom={req.DateFrom}, DateTo={req.DateTo}, Completed={req.Completed}, ReportedIssueId={req.ReportedIssueId}, SubIssue={req.SubIssue}, Page={req.Page}, PageSize={req.PageSize}");
 
         var q = _context.Logs.AsQueryable();
         // Normalize date range: if both provided but DateTo is earlier than DateFrom, swap them
@@ -48,11 +48,11 @@ namespace CCLogAPI.Controllers
             q = q.Where(l => l.ID == req.Id.Value);
         }
 
-        // Search by userId against LoggedBy or AssignedTo
+        // Search by userId against AssignedTo only
         if (req.UserId.HasValue)
         {
             var uid = req.UserId.Value;
-            q = q.Where(l => l.LoggedBy == uid || l.AssignedTo == uid);
+            q = q.Where(l => l.AssignedTo == uid);
         }
 
         if (!string.IsNullOrWhiteSpace(req.CustomerAccount))
@@ -66,6 +66,12 @@ namespace CCLogAPI.Controllers
         {
             var company = req.CustomerCompany.Trim();
             q = q.Where(l => EF.Functions.Like(l.CustomerCompany, $"%{company}%"));
+        }
+
+        if (!string.IsNullOrWhiteSpace(req.CustOrderNo))
+        {
+            var custOrderNo = req.CustOrderNo.Trim();
+            q = q.Where(l => EF.Functions.Like(l.CustOrderNo, $"%{custOrderNo}%"));
         }
 
         // Date range filtering (inclusive). DateTo is treated as end-of-day.
@@ -125,13 +131,14 @@ namespace CCLogAPI.Controllers
         {
             var lowered = req.Text.Trim().ToLower();
             var pattern = $"%{lowered}%";
-            // Case-insensitive search across LogText, customer phone, email, contact/name, company and any related diary entries
+            // Case-insensitive search across LogText, customer phone, email, contact/name, company, customer order no and any related diary entries
             q = q.Where(l =>
                 (l.LogText != null && EF.Functions.Like(l.LogText.ToLower(), pattern))
                 || (l.CustomerPhone != null && EF.Functions.Like(l.CustomerPhone.ToLower(), pattern))
                 || (l.CustomerEmail != null && EF.Functions.Like(l.CustomerEmail.ToLower(), pattern))
                 || (l.CustomerContact != null && EF.Functions.Like(l.CustomerContact.ToLower(), pattern))
                 || (l.CustomerCompany != null && EF.Functions.Like(l.CustomerCompany.ToLower(), pattern))
+                || (l.CustOrderNo != null && EF.Functions.Like(l.CustOrderNo.ToLower(), pattern))
                 || l.DiaryEntries.Any(de => de.Text != null && EF.Functions.Like(de.Text.ToLower(), pattern))
             );
         }

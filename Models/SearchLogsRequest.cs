@@ -6,7 +6,7 @@ public class SearchLogsRequest
     // client sends camelCase 'id'
     public int? Id { get; set; }
 
-    // Optional: user id to filter logs by who logged or who is assigned
+    // Optional: user id to filter logs by who is assigned
     // client sends camelCase 'userId'
     public int? UserId { get; set; }
 
@@ -19,6 +19,9 @@ public class SearchLogsRequest
 
     // Optional: customer company (partial match)
     public string? CustomerCompany { get; set; }
+
+    // Optional: customer order number (partial match)
+    public string? CustOrderNo { get; set; }
 
     // Optional: free text search against LogText
     public string? Text { get; set; }

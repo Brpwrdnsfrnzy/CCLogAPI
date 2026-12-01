@@ -33,19 +33,37 @@ namespace CCLogAPI.Controllers
         {
             var q = _context.SageBrisCustomers.AsQueryable();
 
-            if (!string.IsNullOrWhiteSpace(code))
-            {
-                var c = code.Trim();
-                q = q.Where(x => EF.Functions.Like(x.Code, $"%{c}%"));
-            }
+            var hasCode = !string.IsNullOrWhiteSpace(code);
+            var hasName = !string.IsNullOrWhiteSpace(name);
 
-            if (!string.IsNullOrWhiteSpace(name))
+            var codePattern = hasCode ? BuildContainsLikePattern(code!) : null;
+            var namePattern = hasName ? BuildContainsLikePattern(name!) : null;
+
+            if (hasCode && hasName)
             {
-                var n = name.Trim();
-                q = q.Where(x => EF.Functions.Like(x.Name, $"%{n}%"));
+                q = q.Where(x => EF.Functions.Like(x.Code, codePattern!) || EF.Functions.Like(x.Name, namePattern!));
+            }
+            else if (hasCode)
+            {
+                q = q.Where(x => EF.Functions.Like(x.Code, codePattern!));
+            }
+            else if (hasName)
+            {
+                q = q.Where(x => EF.Functions.Like(x.Name, namePattern!));
             }
 
             return await q.ToListAsync();
+        }
+
+        private static string BuildContainsLikePattern(string input)
+        {
+            var value = input.Trim();
+            value = value
+                .Replace("[", "[[]")
+                .Replace("%", "[%]")
+                .Replace("_", "[_]");
+
+            return $"%{value}%";
         }
 
         // GET: SageCustomers/bycode/ABC123

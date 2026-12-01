@@ -154,6 +154,11 @@ namespace CCLogAPI.Migrations
                         .IsUnicode(false)
                         .HasColumnType("varchar(255)");
 
+                    b.Property<string>("CustOrderNo")
+                        .HasMaxLength(50)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(50)");
+
                     b.Property<DateTime>("DateLastUpdated")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime")

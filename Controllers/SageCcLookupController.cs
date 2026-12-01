@@ -41,44 +41,44 @@ namespace CCLogAPI.Controllers
 
             if (!string.IsNullOrWhiteSpace(gdnNumber))
             {
-                var gdn = gdnNumber.Trim();
-                q = q.Where(x => EF.Functions.Like(x.GDN_NUMBER, $"%{gdn}%"));
+                var gdnPattern = BuildContainsLikePattern(gdnNumber);
+                q = q.Where(x => EF.Functions.Like(x.GDN_NUMBER, gdnPattern));
             }
 
             if (!string.IsNullOrWhiteSpace(stockCode))
             {
-                var stock = stockCode.Trim();
-                q = q.Where(x => EF.Functions.Like(x.STOCK_CODE, $"%{stock}%"));
+                var stockPattern = BuildContainsLikePattern(stockCode);
+                q = q.Where(x => EF.Functions.Like(x.STOCK_CODE, stockPattern));
             }
 
             if (!string.IsNullOrWhiteSpace(orderNumber))
             {
-                var order = orderNumber.Trim();
-                q = q.Where(x => EF.Functions.Like(x.ORDER_NUMBER, $"%{order}%"));
+                var orderPattern = BuildContainsLikePattern(orderNumber);
+                q = q.Where(x => EF.Functions.Like(x.ORDER_NUMBER, orderPattern));
             }
 
             if (!string.IsNullOrWhiteSpace(accno))
             {
-                var acc = accno.Trim();
-                q = q.Where(x => EF.Functions.Like(x.accno, $"%{acc}%"));
+                var accPattern = BuildContainsLikePattern(accno);
+                q = q.Where(x => EF.Functions.Like(x.accno, accPattern));
             }
 
             if (!string.IsNullOrWhiteSpace(accname))
             {
-                var name = accname.Trim();
-                q = q.Where(x => EF.Functions.Like(x.accname, $"%{name}%"));
+                var namePattern = BuildContainsLikePattern(accname);
+                q = q.Where(x => EF.Functions.Like(x.accname, namePattern));
             }
 
             if (!string.IsNullOrWhiteSpace(custorder))
             {
-                var co = custorder.Trim();
-                q = q.Where(x => EF.Functions.Like(x.custorder, $"%{co}%"));
+                var custOrderPattern = BuildContainsLikePattern(custorder);
+                q = q.Where(x => EF.Functions.Like(x.custorder, custOrderPattern));
             }
 
             if (!string.IsNullOrWhiteSpace(weborder))
             {
-                var wo = weborder.Trim();
-                q = q.Where(x => EF.Functions.Like(x.weborder, $"%{wo}%"));
+                var webOrderPattern = BuildContainsLikePattern(weborder);
+                q = q.Where(x => EF.Functions.Like(x.weborder, webOrderPattern));
             }
 
             try
@@ -236,6 +236,17 @@ namespace CCLogAPI.Controllers
             }
 
             return NotFound(new { message = "Delivery address not found for the specified order number." });
+        }
+
+        private static string BuildContainsLikePattern(string input)
+        {
+            var value = input.Trim();
+            value = value
+                .Replace("[", "[[]")
+                .Replace("%", "[%]")
+                .Replace("_", "[_]");
+
+            return $"%{value}%";
         }
     }
 }

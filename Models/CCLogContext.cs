@@ -261,6 +261,9 @@ public partial class CCLogContext : IdentityDbContext<User, IdentityRole<int>, i
             entity.Property(e => e.OrderNo)
                 .HasMaxLength(100)
                 .IsUnicode(false);
+            entity.Property(e => e.CustOrderNo)
+                .HasMaxLength(50)
+                .IsUnicode(false);
             entity.Property(e => e.InvoiceNo)
                 .HasMaxLength(40)
                 .IsUnicode(false);

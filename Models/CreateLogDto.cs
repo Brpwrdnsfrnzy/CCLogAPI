@@ -79,6 +79,9 @@ namespace CCLogAPI.Models
         [MaxLength(100)]
         public string? OrderNo { get; set; }
 
+        [MaxLength(50)]
+        public string? CustOrderNo { get; set; }
+
         [MaxLength(40)]
         public string? InvoiceNo { get; set; }
 

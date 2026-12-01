@@ -23,10 +23,13 @@ public class EmailService : IEmailService
 
     public async Task SendAsync(string toAddress, string subject, string htmlBody, string ccAddress = null)
     {
+        var hasOverrideRecipient = !string.IsNullOrWhiteSpace(_settings.OverrideToAddress);
+        var effectiveToAddress = hasOverrideRecipient ? _settings.OverrideToAddress!.Trim() : toAddress;
+
         var message = new MimeMessage();
         message.From.Add(new MailboxAddress(_settings.FromDisplayName, _settings.FromAddress));
-        message.To.Add(MailboxAddress.Parse(toAddress));
-        if (!string.IsNullOrWhiteSpace(ccAddress))
+        message.To.Add(MailboxAddress.Parse(effectiveToAddress));
+        if (!hasOverrideRecipient && !string.IsNullOrWhiteSpace(ccAddress))
             message.Cc.Add(MailboxAddress.Parse(ccAddress));
         message.Subject = subject;
         message.Body = new TextPart("html") { Text = htmlBody };
@@ -37,12 +40,16 @@ public class EmailService : IEmailService
             await client.ConnectAsync(_settings.SmtpHost, _settings.SmtpPort, SecureSocketOptions.StartTls);
             await client.AuthenticateAsync(_settings.FromAddress, _settings.FromPassword);
             await client.SendAsync(message);
-            _logger.LogInformation("Email sent to {ToAddress}{Cc}: {Subject}",
-                toAddress, ccAddress != null ? $" (cc: {ccAddress})" : string.Empty, subject);
+            _logger.LogInformation(
+                "Email sent to {ToAddress}{Cc}: {Subject}{OverrideInfo}",
+                effectiveToAddress,
+                !hasOverrideRecipient && ccAddress != null ? $" (cc: {ccAddress})" : string.Empty,
+                subject,
+                hasOverrideRecipient ? $" (override enabled, original to: {toAddress})" : string.Empty);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to send email to {ToAddress}: {Subject}", toAddress, subject);
+            _logger.LogError(ex, "Failed to send email to {ToAddress}: {Subject}", effectiveToAddress, subject);
             throw;
         }
         finally
